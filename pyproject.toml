@@ -1,0 +1,19 @@
+[project]
+name = "iphone-usb-mcp"
+version = "0.1.0"
+description = "Local MCP server that views and controls an iPhone over USB, safe by default"
+requires-python = ">=3.12"
+dependencies = [
+  "mcp>=2.4,<3",
+  "pymobiledevice3>=11.82,<12",
+  "pillow",
+  "pyobjc-framework-Vision",
+  "pyobjc-framework-Quartz",
+]
+[project.scripts]
+iphone-usb-mcp = "iphone_usb_mcp.server:main"
+[dependency-groups]
+dev = ["pytest"]
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
