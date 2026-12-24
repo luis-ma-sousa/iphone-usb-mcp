@@ -112,7 +112,7 @@ class Phone:
             shot = await service.capture_screenshot(await service.active_display_unique_id())
         return bytes(shot["image"])
 
-    async def tap(self, x: float, y: float, hold: float = 0.05) -> None:
+    async def tap(self, x: float, y: float, hold: float = 0.15) -> None:
         async with await self._service(IndigoHIDService) as hid:
             await hid.tap(x, y, hold=hold)
 

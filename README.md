@@ -31,6 +31,9 @@ Notificações, Central de Controlo, voltar atrás, e ler as apps e a disposiç�
 - O OCR não reconhece ícones sem texto, como um caixote do lixo. O modelo tem de olhar para a imagem antes de tocar.
 - `iphone_home_layout` não mostra espaços vazios entre ícones. Depois de mover algo, confirma também pela imagem.
 - Largar um ícone numa página cheia empurra o último para a página seguinte.
+- O iOS ignora alguns toques, sobretudo os muito curtos. `iphone_tap` dura 0,15 s; se o ecrã não mudou, repete com
+  `seconds` entre 0,2 e 0,3. Confirma sempre no ecrã antes de repetir, para não tocar duas vezes.
+- Num campo de texto, um toque de 0,3 s pode abrir o menu em vez do teclado: aí usa 0,15 s.
 - Só funciona com o iPhone desbloqueado e não responde a pedidos de código ou Face ID.
 
 As capturas de ecrã são enviadas ao modelo que usa o MCP. O OCR é feito no Mac.

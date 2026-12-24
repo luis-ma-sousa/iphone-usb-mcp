@@ -85,10 +85,13 @@ async def iphone_screen() -> list[Any]:
 
 
 @tool
-async def iphone_tap(x: float, y: float) -> str:
-    """Tap a position. Refused when the label there deletes, sends, buys or installs."""
+async def iphone_tap(x: float, y: float, seconds: float = 0.15) -> str:
+    """Tap a position. Refused when the label there deletes, sends, buys or installs.
+
+    iOS sometimes ignores a tap. Look at the screen; if nothing changed, try again with seconds 0.2 to 0.3.
+    Longer taps can open a field's menu instead. For 0.5 or more use iphone_long_press."""
     await guard_tap(x, y)
-    await phone.tap(x, y)
+    await phone.tap(x, y, hold=min(max(seconds, 0.05), 0.4))
     return "Tapped."
 
 
