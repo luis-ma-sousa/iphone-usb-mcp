@@ -58,3 +58,31 @@ def test_enter_refused_in_chats():
     for label in ("iMessage", "Mensagem", "Enviar"):
         with pytest.raises(Blocked):
             check_enter([Text(label, .1, .9, .2, .03)])
+
+
+DONE = Text("Done", .77, .03, .08, .015)
+CLEAR = Text("Clear", .10, .292, .09, .015)
+TEMPS = Text("H:16° L:8°", .10, .312, .18, .015)
+
+
+@pytest.mark.parametrize("temps", ["H:16° L:8°", "Hº16° L:8°", "H:-2° L:-10°"])
+def test_done_allowed_with_clear_sky_in_weather_widget(temps):
+    check_tap([DONE, CLEAR, Text(temps, .10, .312, .18, .015)], .808, .035)
+
+
+@pytest.mark.parametrize("texts", [
+    [CLEAR],                                                    # no temperatures
+    [Text("Clear All", .10, .292, .15, .015), TEMPS],           # not the whole label
+    [CLEAR, Text("H:16° L:8°", .10, .60, .18, .015)],           # temperatures far below
+    [CLEAR, Text("H:16° L:8°", .60, .312, .18, .015)],          # temperatures in another column
+    [CLEAR, TEMPS, Text("Delete Focus", .3, .8, .3, .02)],      # something else is destructive
+    [CLEAR, TEMPS, Text("Clear", .6, .7, .1, .015)],            # a second, unrelated Clear
+])
+def test_done_still_blocked(texts):
+    with pytest.raises(Blocked):
+        check_tap([DONE, *texts], .808, .035)
+
+
+def test_tapping_clear_itself_stays_blocked():
+    with pytest.raises(Blocked):
+        check_tap([CLEAR, TEMPS], .14, .299)

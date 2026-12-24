@@ -17,6 +17,9 @@ BLOCKED_EXACT = {"get", "obter", "post", "update", "atualizar", "update all", "a
 # Neutral buttons that become dangerous while a destructive question is on screen.
 CONFIRM = {"ok", "yes", "sim", "confirm", "confirmar", "continue", "continuar", "done", "concluido"}
 
+# The Weather widget's temperature line, e.g. "H:16° L:8°" after normalise(); OCR may misread the first colon.
+HIGH_LOW = re.compile(r"h\D{0,2}\d{1,2}\D{0,3}l\D{0,2}\d{1,2}\D?")
+
 MAX_HORIZONTAL = 0.40  # a longer sideways swipe can fully trigger "delete" on a list row
 
 
@@ -49,6 +52,13 @@ def is_blocked_label(text: str) -> bool:
     return label in BLOCKED_EXACT or bool(BLOCKED.search(label))
 
 
+def is_clear_sky(t: Text, texts: list[Text]) -> bool:
+    """True for the Weather widget's "Clear": the whole label, with the temperatures right below it."""
+    return normalise(t.text) == "clear" and any(
+        HIGH_LOW.fullmatch(normalise(o.text)) and 0 < o.y - t.y < 0.035 and abs(o.x - t.x) < 0.03 for o in texts
+    )
+
+
 def check_tap(texts: list[Text], x: float, y: float) -> None:
     pad_x, pad_y = 0.06, 0.02
     under = [
@@ -58,7 +68,9 @@ def check_tap(texts: list[Text], x: float, y: float) -> None:
     for t in under:
         if is_blocked_label(t.text):
             raise Blocked(f"Tap refused: '{t.text}' looks destructive, or sends, buys or installs something.")
-    if any(normalise(t.text) in CONFIRM for t in under) and any(is_blocked_label(t.text) for t in texts):
+    if any(normalise(t.text) in CONFIRM for t in under) and any(
+        is_blocked_label(t.text) and not is_clear_sky(t, texts) for t in texts
+    ):
         raise Blocked("Tap refused: this confirms something while a blocked action is on screen.")
 
 
